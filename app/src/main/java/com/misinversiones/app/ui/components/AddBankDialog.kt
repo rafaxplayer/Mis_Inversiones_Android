@@ -19,19 +19,22 @@ import androidx.compose.ui.unit.dp
 import com.misinversiones.app.data.model.Bank
 
 @Composable
-fun AddBankDialog(
+fun AddEditBankDialog(
+    initialBank: Bank? = null,
     onDismiss: () -> Unit,
     onConfirm: (Bank) -> Unit
 ) {
-    var name by remember { mutableStateOf("") }
-    var iban by remember { mutableStateOf("") }
-    var bicSwift by remember { mutableStateOf("") }
-    var holder by remember { mutableStateOf("") }
+    var name by remember { mutableStateOf(initialBank?.name ?: "") }
+    var iban by remember { mutableStateOf(initialBank?.iban ?: "") }
+    var bicSwift by remember { mutableStateOf(initialBank?.bicSwift ?: "") }
+    var holder by remember { mutableStateOf(initialBank?.holder ?: "") }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+
+    val isEditing = initialBank != null
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Añadir Banco") },
+        title = { Text(if (isEditing) "Editar Banco" else "Añadir Banco") },
         text = {
             Column(modifier = Modifier.fillMaxWidth()) {
                 if (errorMessage != null) {
@@ -98,7 +101,7 @@ fun AddBankDialog(
                     )
                 }
             ) {
-                Text("Añadir")
+                Text(if (isEditing) "Guardar" else "Añadir")
             }
         },
         dismissButton = {
@@ -106,5 +109,17 @@ fun AddBankDialog(
                 Text("Cancelar")
             }
         }
+    )
+}
+
+@Composable
+fun AddBankDialog(
+    onDismiss: () -> Unit,
+    onConfirm: (Bank) -> Unit
+) {
+    AddEditBankDialog(
+        initialBank = null,
+        onDismiss = onDismiss,
+        onConfirm = onConfirm
     )
 }

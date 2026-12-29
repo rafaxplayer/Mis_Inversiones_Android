@@ -296,6 +296,29 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun editBank(originalIndex: Int, updatedBank: Bank, onSuccess: () -> Unit) {
+        val currentDoc = portfolioStream.value.document ?: PortfolioDocument()
+        val payload = currentDoc.payload
+
+        if (originalIndex !in payload.banks.indices) return
+
+        if (updatedBank.name.trim().isEmpty()) {
+            _uiMessage.value = UiUiMessage("El nombre del banco no puede estar vacío.", isError = true)
+            return
+        }
+
+        executeMutation(currentDoc.revision) { currentPayload ->
+            val bankList = currentPayload.banks.toMutableList()
+            if (originalIndex in bankList.indices) {
+                bankList[originalIndex] = updatedBank
+            }
+            currentPayload.copy(banks = bankList)
+        } success {
+            _uiMessage.value = UiUiMessage("Banco actualizado correctamente.")
+            onSuccess()
+        }
+    }
+
     fun deleteBank(originalIndex: Int) {
         val currentDoc = portfolioStream.value.document ?: PortfolioDocument()
         val payload = currentDoc.payload

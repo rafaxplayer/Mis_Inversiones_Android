@@ -12,11 +12,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.misinversiones.app.data.auth.AuthState
+import com.misinversiones.app.data.model.Bank
 import com.misinversiones.app.data.model.Investment
 import com.misinversiones.app.data.model.PortfolioDocument
 import com.misinversiones.app.ui.MainTab
 import com.misinversiones.app.ui.MainViewModel
 import com.misinversiones.app.ui.components.AddBankDialog
+import com.misinversiones.app.ui.components.AddEditBankDialog
 import com.misinversiones.app.ui.components.AddEditInvestmentDialog
 import com.misinversiones.app.ui.components.ExportDialog
 import com.misinversiones.app.ui.components.ImportDialog
@@ -57,6 +59,7 @@ fun MainContent(viewModel: MainViewModel) {
     var showAddInvestmentDialog by remember { mutableStateOf(false) }
     var editingInvestment by remember { mutableStateOf<Pair<Int, Investment>?>(null) }
     var showAddBankDialog by remember { mutableStateOf(false) }
+    var editingBank by remember { mutableStateOf<Pair<Int, Bank>?>(null) }
     var showExportDialog by remember { mutableStateOf(false) }
     var showImportDialog by remember { mutableStateOf(false) }
 
@@ -117,6 +120,7 @@ fun MainContent(viewModel: MainViewModel) {
                         banks = document.payload.banks,
                         isOffline = isOffline,
                         onAddBankClick = { showAddBankDialog = true },
+                        onEditBankClick = { idx, bank -> editingBank = idx to bank },
                         onDeleteBankClick = { idx -> viewModel.deleteBank(idx) }
                     )
                 }
@@ -157,6 +161,19 @@ fun MainContent(viewModel: MainViewModel) {
             onConfirm = { newBank ->
                 viewModel.addBank(newBank) {
                     showAddBankDialog = false
+                }
+            }
+        )
+    }
+
+    if (editingBank != null) {
+        val (index, bank) = editingBank!!
+        AddEditBankDialog(
+            initialBank = bank,
+            onDismiss = { editingBank = null },
+            onConfirm = { updatedBank ->
+                viewModel.editBank(index, updatedBank) {
+                    editingBank = null
                 }
             }
         )

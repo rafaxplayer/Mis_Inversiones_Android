@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FloatingActionButton
@@ -39,6 +40,7 @@ fun BanksScreen(
     banks: List<Bank>,
     isOffline: Boolean,
     onAddBankClick: () -> Unit,
+    onEditBankClick: (Int, Bank) -> Unit,
     onDeleteBankClick: (Int) -> Unit
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
@@ -79,6 +81,7 @@ fun BanksScreen(
                         BankCard(
                             bank = bank,
                             isOffline = isOffline,
+                            onEdit = { onEditBankClick(index, bank) },
                             onDelete = { onDeleteBankClick(index) }
                         )
                     }
@@ -104,6 +107,7 @@ fun BanksScreen(
 private fun BankCard(
     bank: Bank,
     isOffline: Boolean,
+    onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
     Card(
@@ -120,12 +124,18 @@ private fun BankCard(
                     text = bank.name,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = TextPrimary
+                    color = TextPrimary,
+                    modifier = Modifier.weight(1f)
                 )
 
                 if (!isOffline) {
-                    IconButton(onClick = onDelete) {
-                        Icon(Icons.Default.Delete, contentDescription = "Eliminar Banco", tint = LossRed)
+                    Row {
+                        IconButton(onClick = onEdit) {
+                            Icon(Icons.Default.Edit, contentDescription = "Editar Banco", tint = TextSecondary)
+                        }
+                        IconButton(onClick = onDelete) {
+                            Icon(Icons.Default.Delete, contentDescription = "Eliminar Banco", tint = LossRed)
+                        }
                     }
                 }
             }
